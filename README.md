@@ -1,5 +1,9 @@
 # Meeting to Action Agent
 
+
+https://github.com/user-attachments/assets/e7eaa435-0e17-4e63-a8b4-5efffddd384b
+
+
 Meetings in Urdu, English or a mix of both are transcribed, and the decisions, tasks (with owner and deadline) and
 open questions are pulled out. After a quick review the tasks go to the team's project tool (Trello, Asana, Jira, or
 the built in board), and overdue tasks get a daily follow up.
