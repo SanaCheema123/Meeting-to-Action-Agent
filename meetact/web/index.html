@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting to action</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><h1>Meeting to action</h1><p>Urdu, English or both, turned into owned tasks with dates</p></div></div>
+  <div class="chips" id="chips"></div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="meetings" aria-selected="true">Meetings</button>
+  <button role="tab" data-tab="tasks">Tasks</button>
+  <button role="tab" data-tab="followups">Follow ups</button>
+  <button role="tab" data-tab="team">Team</button>
+  <button role="tab" data-tab="settings">Settings</button>
+</nav>
+<main>
+  <section id="tab-meetings" class="tab">
+    <div class="layout">
+      <aside class="side">
+        <button class="primary wide" id="newbtn" type="button">New meeting</button>
+        <div id="jobs"></div>
+        <ol id="meetinglist" class="mlist"></ol>
+      </aside>
+      <article id="detail" class="detail"><p class="empty">Choose a meeting or add a new one.</p></article>
+    </div>
+  </section>
+  <section id="tab-tasks" class="tab" hidden><div id="board"></div></section>
+  <section id="tab-followups" class="tab" hidden><div id="followups"></div></section>
+  <section id="tab-team" class="tab" hidden>
+    <h2>Team</h2>
+    <p class="lead">Owners are matched by name and by the other spellings you list, for example the Urdu spelling, so "بلال" and "Bilal" are the same person.</p>
+    <div id="people"></div>
+    <form id="personform" class="panel grid4">
+      <label>Name<input name="name" required></label><label>Email<input name="email" type="email"></label>
+      <label>Phone (for WhatsApp)<input name="phone"></label><label>Other spellings, comma separated<input name="aliases" dir="auto"></label>
+      <div><button class="primary" type="submit">Save person</button> <span class="msg" role="status"></span></div>
+    </form>
+  </section>
+  <section id="tab-settings" class="tab" hidden>
+    <form id="settingsform" class="cols">
+      <div>
+        <h2>Transcription and AI</h2>
+        <div class="panel">
+          <p class="hint">A free Groq key transcribes recordings (Whisper large v3, handles Urdu and English mixed) and reads meetings with an AI model. Without a key, paste transcripts and the built in rules find tasks offline.</p>
+          <label>Groq key <span class="state" data-secret="GROQ_API_KEY"></span><input name="GROQ_API_KEY" type="password" autocomplete="off"></label>
+          <label>Gemini key, optional <span class="state" data-secret="GEMINI_API_KEY"></span><input name="GEMINI_API_KEY" type="password" autocomplete="off"></label>
+          <label>Who reads the meeting<select name="EXTRACTOR"><option value="auto">AI if a key is saved, otherwise built in rules</option><option value="rules">Built in rules only (offline)</option><option value="groq">Groq</option><option value="gemini">Gemini</option></select></label>
+          <div class="row"><button type="button" class="ghost" data-test="groq">Test Groq</button><button type="button" class="ghost" data-test="gemini">Test Gemini</button></div>
+        </div>
+        <h2>Follow ups</h2>
+        <div class="panel">
+          <label>Send daily after this hour (0 to 23)<input name="FOLLOWUP_HOUR" type="number" min="0" max="23" placeholder="10"></label>
+          <label>Language of the reminder<select name="FOLLOWUP_LANGUAGE"><option value="en">English</option><option value="ur">Urdu</option></select></label>
+          <p class="hint">Reminders go as a comment in the project tool, by email when the email settings below are filled, and as a ready WhatsApp link on the Follow ups tab.</p>
+          <label>Email server (SMTP)<input name="SMTP_HOST" placeholder="smtp.gmail.com"></label>
+          <div class="grid2"><label>Port<input name="SMTP_PORT" placeholder="587"></label><label>User<input name="SMTP_USER"></label></div>
+          <div class="grid2"><label>Password or app password <span class="state" data-secret="SMTP_PASSWORD"></span><input name="SMTP_PASSWORD" type="password" autocomplete="off"></label><label>From address<input name="SMTP_FROM"></label></div>
+        </div>
+      </div>
+      <div>
+        <h2>Project tool</h2>
+        <div class="panel">
+          <label>Send approved tasks to<select name="TASK_TOOL"><option value="board">Built in board (no account needed)</option><option value="trello">Trello</option><option value="asana">Asana</option><option value="jira">Jira</option></select></label>
+          <label class="check"><input type="checkbox" name="AUTO_PUSH" value="1"> Send tasks automatically when they have an owner and a deadline (otherwise you approve them first)</label>
+          <fieldset><legend>Trello</legend>
+            <div class="grid2"><label>API key <span class="state" data-secret="TRELLO_KEY"></span><input name="TRELLO_KEY" type="password"></label><label>Token <span class="state" data-secret="TRELLO_TOKEN"></span><input name="TRELLO_TOKEN" type="password"></label></div>
+            <label>List id<input name="TRELLO_LIST_ID"></label><button type="button" class="ghost" data-test="trello">Check Trello</button></fieldset>
+          <fieldset><legend>Asana</legend>
+            <label>Personal access token <span class="state" data-secret="ASANA_TOKEN"></span><input name="ASANA_TOKEN" type="password"></label>
+            <label>Project id<input name="ASANA_PROJECT_ID"></label><button type="button" class="ghost" data-test="asana">Check Asana</button></fieldset>
+          <fieldset><legend>Jira</legend>
+            <label>Site<input name="JIRA_SITE" placeholder="https://yourteam.atlassian.net"></label>
+            <div class="grid2"><label>Email<input name="JIRA_EMAIL"></label><label>API token <span class="state" data-secret="JIRA_TOKEN"></span><input name="JIRA_TOKEN" type="password"></label></div>
+            <label>Project key<input name="JIRA_PROJECT_KEY" placeholder="OPS"></label><button type="button" class="ghost" data-test="jira">Check Jira</button></fieldset>
+        </div>
+        <div class="row"><button class="primary" type="submit">Save settings</button><span class="msg" role="status"></span></div>
+      </div>
+    </form>
+  </section>
+</main>
+<dialog id="newdlg">
+  <form id="newform" class="stack">
+    <h2>New meeting</h2>
+    <div class="grid2"><label>Title<input name="title" required placeholder="Weekly product sync"></label><label>Date<input name="day" type="date" required></label></div>
+    <label>Recording or transcript file<input name="file" type="file" accept="audio/*,video/*,.txt,.vtt,.srt"></label>
+    <div class="grid2"><label>Transcribe with<select name="engine"><option value="groq">Groq Whisper (free key)</option><option value="local">On this computer (offline)</option></select></label>
+      <label>Spoken language<select name="language"><option value="auto">Urdu and English mixed</option><option value="ur">Urdu</option><option value="en">English</option></select></label></div>
+    <label>Or paste a transcript (one line per speaker turn, "Name: text")<textarea name="text" rows="7" dir="auto" placeholder="Ayesha: We decided to launch on 20 January.&#10;Bilal: I will fix the Android crash by Friday."></textarea></label>
+    <div class="row"><button class="primary" type="submit">Find decisions and tasks</button><button class="ghost" type="button" id="cancelnew">Cancel</button><span class="msg" role="status"></span></div>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
